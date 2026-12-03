@@ -20,7 +20,7 @@ Cada patio entra con su propio usuario (León: Orlando; Tijuana: Araceli). Lo qu
 Si la caja **sigue a USA** (viajes de León que se reportan en Tijuana), marca la casilla: al liberar, la caja queda en Tijuana como "En USA".
 
 ## Ícono de WhatsApp en las listas
-En por cargar, en viaje, atrasados y el tablero, el ícono verde **sólo abre la conversación** con el operador, sin mensaje, para platicar con él. Sale si el operador tiene celular capturado.
+En por cargar, en viaje, atrasados, **por llegar** y el tablero, el ícono verde **sólo abre la conversación** con el operador, sin mensaje, para platicar con él (por ejemplo, al que viene llegando: "¿por dónde vienes? Primero carga gas para dejarle la unidad llena a quien se la lleva"). Sale si el operador tiene celular capturado.
 
 ## Mientras está por cargar
 - **Corregir datos**, **Reprogramar** (conserva operador y equipo) o **Cancelar** (el operador regresa a su lugar en la fila).
