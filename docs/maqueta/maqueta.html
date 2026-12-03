@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRI — Maqueta (sólo ejemplo, sin datos reales)</title>
+<!-- Sólo para la maqueta se carga de internet; en el sistema real irá en archivos locales -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+  body { background:#f4f6f9; font-size:15px; }
+  .e-porcargar   { background:#6c757d; }
+  .e-enviaje     { background:#0d6efd; }
+  .e-atrasado    { background:#ffc107; color:#000; }
+  .e-taller      { background:#dc3545; }
+  .e-comprometido{ background:#6f42c1; }
+  .e-confirmar   { background:#fd7e14; }
+  .e-disponible  { background:#198754; }
+  .fila-atrasada { background:#fff8e1 !important; }
+  .card-header { font-weight:600; }
+  .btn-wa { background:#25d366; color:#fff; }
+  .btn-wa:hover { background:#1ebe5a; color:#fff; }
+  .num { font-variant-numeric: tabular-nums; }
+  .aviso-maqueta { font-size:13px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand navbar-dark bg-dark">
+  <div class="container-fluid">
+    <span class="navbar-brand"><i class="bi bi-snow"></i> SRI · Viajes refrigerados</span>
+    <ul class="navbar-nav me-auto" role="tablist">
+      <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tablero">Tablero</a></li>
+      <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#nuevo">Nuevo viaje</a></li>
+      <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#cambio">Cambio a medio viaje</a></li>
+      <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#fila">Fila de operadores</a></li>
+    </ul>
+    <span class="navbar-text text-white-50">Patio: <b class="text-white">León</b> · Ana (logística) · 1/dic/2026 14:30</span>
+  </div>
+</nav>
+
+<div class="alert alert-warning rounded-0 mb-0 text-center aviso-maqueta py-1">
+  MAQUETA de ejemplo — nombres y números ficticios, los botones no hacen nada.
+</div>
+
+<div class="tab-content container-fluid py-3">
+
+<!-- ================= TABLERO ================= -->
+<div class="tab-pane fade show active" id="tablero">
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-2"><div class="card text-center"><div class="card-body py-2"><div class="fs-3 fw-bold num">3</div><span class="badge e-porcargar">Por cargar</span></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center"><div class="card-body py-2"><div class="fs-3 fw-bold num">4</div><span class="badge e-enviaje">En viaje</span></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center border-warning"><div class="card-body py-2"><div class="fs-3 fw-bold num">1</div><span class="badge e-atrasado">Pasó llegada, sin liberar</span></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center"><div class="card-body py-2"><div class="fs-3 fw-bold num">2</div><span class="badge e-taller">En taller</span></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center"><div class="card-body py-2"><div class="fs-3 fw-bold num">1</div><span class="badge e-confirmar">Por confirmar regreso</span></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card text-center border-success"><div class="card-body py-2"><div class="small text-muted">Siguiente en turno (León)</div><div class="fw-bold">Raúl Mendoza</div><span class="badge text-bg-light border">en México</span></div></div></div>
+  </div>
+
+  <!-- Por cargar -->
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><span class="badge e-porcargar me-2">Por cargar</span> Viajes por cargar</span>
+      <a class="btn btn-sm btn-primary" data-bs-toggle="tab" href="#nuevo"><i class="bi bi-plus-lg"></i> Nuevo viaje</a>
+    </div>
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr>
+        <th>Carga</th><th>Lugar de carga</th><th>Cliente</th><th>Destino</th><th>Orden</th><th>Temp.</th>
+        <th>Operador</th><th>Tracto</th><th>Caja</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num">Mañana 2/dic<br><b>10:00</b></td><td>Celaya, Gto.</td><td>Frutas del Bajío</td>
+          <td>Tijuana <span class="badge text-bg-info">USA</span></td><td class="num">12345</td><td><b>35 °F</b></td>
+          <td>Pedro López</td><td class="num">12</td><td class="num">405</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-wa"><i class="bi bi-whatsapp"></i> Enviar</button>
+            <button class="btn btn-sm btn-outline-secondary" title="Copiar mensaje"><i class="bi bi-clipboard"></i></button>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Más</button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#mReprogramar"><i class="bi bi-calendar-event"></i> Reprogramar</a></li>
+                <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#mCancelar"><i class="bi bi-x-circle"></i> Cancelar</a></li>
+              </ul>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="num">Mañana 2/dic<br><b>14:00</b></td><td>Zamora, Mich.</td><td>Berries Michoacán</td>
+          <td>Walmart Culiacán<br><small class="text-muted">se reporta: Tijuana</small></td><td class="num">12350</td><td><b>34 °F</b></td>
+          <td>Raúl Mendoza <span class="badge text-bg-light border">México</span></td><td class="num">27</td><td class="num">418</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-wa"><i class="bi bi-whatsapp"></i> Enviar</button>
+            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-clipboard"></i></button>
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle">Más</button>
+          </td>
+        </tr>
+        <tr>
+          <td class="num">3/dic<br><b>06:00</b></td><td>Guadalajara, Jal.</td><td>Lácteos Occidente</td>
+          <td>Tijuana <span class="badge text-bg-info">USA</span></td><td class="num">12361</td><td><b>38 °F</b></td>
+          <td>Jorge Salas</td><td class="num">15</td><td class="num">422</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-wa"><i class="bi bi-whatsapp"></i> Enviar</button>
+            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-clipboard"></i></button>
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle">Más</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- En viaje -->
+  <div class="card mb-3">
+    <div class="card-header"><span class="badge e-enviaje me-2">En viaje</span> Viajes en tránsito</div>
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr>
+        <th>Salió</th><th>Destino</th><th>Llegada estimada</th><th>Orden</th><th>Temp.</th>
+        <th>Operador</th><th>Tracto</th><th>Caja</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody>
+        <tr class="fila-atrasada">
+          <td class="num">29/nov 08:00</td><td>Tijuana <span class="badge text-bg-info">USA</span></td>
+          <td class="num"><b>1/dic 09:00</b></td><td class="num">12301</td><td>35 °F</td>
+          <td>Martín Ruiz</td><td class="num">9</td><td class="num">401</td>
+          <td><span class="badge e-atrasado"><i class="bi bi-exclamation-triangle"></i> Pasó llegada — revisar GPS</span></td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#mLiberar"><i class="bi bi-check2-circle"></i> Liberar</button>
+            <a class="btn btn-sm btn-outline-secondary" data-bs-toggle="tab" href="#cambio">Cambio</a>
+          </td>
+        </tr>
+        <tr>
+          <td class="num">30/nov 12:00</td><td>Culiacán</td>
+          <td class="num">2/dic 04:00</td><td class="num">12310</td><td>34 °F</td>
+          <td>Luis Herrera</td><td class="num">21</td><td class="num">410</td>
+          <td><span class="badge e-enviaje">En viaje</span></td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#mLiberar"><i class="bi bi-check2-circle"></i> Liberar</button>
+            <a class="btn btn-sm btn-outline-secondary" data-bs-toggle="tab" href="#cambio">Cambio</a>
+          </td>
+        </tr>
+        <tr>
+          <td class="num">1/dic 06:00</td><td>Tijuana <span class="badge text-bg-info">USA</span></td>
+          <td class="num">3/dic 10:00</td><td class="num">12322</td><td>36 °F</td>
+          <td>Óscar Peña</td><td class="num">18</td><td class="num">415</td>
+          <td><span class="badge e-enviaje">En viaje</span></td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-success">Liberar</button>
+            <button class="btn btn-sm btn-outline-secondary">Cambio</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Por llegar a mi patio -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header"><i class="bi bi-box-arrow-in-down"></i> Por llegar a León (desde Tijuana)</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span><b>Viaje en vacío</b> · Tracto 30 · Caja 430 · Carlos Vega</span><span class="num text-muted">llega 2/dic 18:00</span></li>
+          <li class="list-group-item text-muted small">(Tijuana vería aquí las cajas que vienen a dejar para USA)</li>
+        </ul>
+      </div>
+    </div>
+    <!-- Disponibles -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header"><i class="bi bi-check-circle"></i> Disponibles por lugar</div>
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Lugar</th><th>Operadores</th><th>Tractos</th><th>Cajas</th></tr></thead>
+          <tbody>
+            <tr><td>León</td><td><span class="badge e-disponible">4</span></td><td>11, 14, 33</td><td>402, 409, 420, 425</td></tr>
+            <tr><td>México</td><td><span class="badge e-disponible">2</span></td><td>27*</td><td>418*</td></tr>
+            <tr><td>Tijuana</td><td><span class="badge e-disponible">3</span></td><td>30*, 41</td><td>430*</td></tr>
+          </tbody>
+        </table>
+        <div class="card-footer small text-muted">* <span class="badge e-comprometido">comprometido</span> para un viaje ya capturado — no se puede usar en otro.</div>
+      </div>
+    </div>
+    <!-- Taller -->
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header"><span class="badge e-taller me-2">Taller</span> Unidades en taller (León)</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between"><span>Tracto 7 — falla de frenos</span><span class="text-muted small">desde 28/nov</span></li>
+          <li class="list-group-item d-flex justify-content-between"><span>Caja 412 — termo no enfría</span><span class="text-muted small">desde 30/nov</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= NUEVO VIAJE ================= -->
+<div class="tab-pane fade" id="nuevo">
+  <div class="card mx-auto" style="max-width:860px">
+    <div class="card-header"><i class="bi bi-plus-circle"></i> Nuevo viaje</div>
+    <div class="card-body">
+      <form class="row g-3">
+        <div class="col-md-4"><label class="form-label">Fecha y hora de carga</label><input type="datetime-local" class="form-control" value="2026-12-02T10:00"></div>
+        <div class="col-md-4"><label class="form-label">Cliente</label>
+          <select class="form-select"><option>Frutas del Bajío</option><option>Berries Michoacán</option></select></div>
+        <div class="col-md-4"><label class="form-label">Lugar de carga</label>
+          <input class="form-control" value="Celaya, Gto." placeholder="Escríbelo a mano"></div>
+
+        <div class="col-md-3"><label class="form-label">Número de orden</label><input class="form-control" value="12345"></div>
+        <div class="col-md-3"><label class="form-label">Temperatura</label>
+          <div class="input-group"><input type="number" class="form-control" value="35"><span class="input-group-text">°F</span></div></div>
+        <div class="col-md-6"><label class="form-label">Llegada estimada al destino <small class="text-muted">(ya con 2 h)</small></label><input type="datetime-local" class="form-control" value="2026-12-04T12:00"></div>
+
+        <div class="col-md-6"><label class="form-label">Destino (dónde se entrega)</label>
+          <input class="form-control" value="Walmart Culiacán" placeholder="Escríbelo a mano">
+          <div class="form-check mt-1"><input class="form-check-input" type="checkbox" id="usa"><label class="form-check-label small" for="usa">La caja sigue a USA (se deja en Tijuana)</label></div></div>
+        <div class="col-md-6"><label class="form-label">Patio donde se reporta al terminar</label>
+          <select class="form-select"><option>Tijuana</option><option>León</option><option>México</option><option>Culiacán</option></select>
+          <div class="form-text">Ahí quedan tracto y caja; el operador se forma en la fila de ese patio.</div></div>
+
+        <div class="col-12"><hr class="my-1"><h6 class="mb-0">Asignación</h6></div>
+
+        <div class="col-md-4">
+          <div class="form-label">Operador <span class="badge text-bg-light border"><i class="bi bi-lock"></i> por turno</span></div>
+          <div class="fs-5 fw-bold"><i class="bi bi-person-fill"></i> Pedro López</div>
+          <div class="form-text text-success"><i class="bi bi-arrow-right-circle"></i> Siguiente en la fila de León (en León).</div>
+          <div class="form-text text-muted">Se saltó: Luis Gómez — vacaciones hasta 10/dic.</div>
+          <div class="small mt-2 border rounded p-2 bg-light">
+            <b>Después siguen:</b>
+            <ol class="mb-0 ps-3">
+              <li>Raúl Mendoza — México</li>
+              <li>Daniel Ríos — León</li>
+              <li>Felipe Cruz — México</li>
+            </ol>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Tracto</label>
+          <select class="form-select"><option>12 — León</option><option>14 — León</option><option>33 — León</option></select>
+          <div class="form-text">Sólo disponibles, fuera de taller y no comprometidos.</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Caja (53')</label>
+          <select class="form-select"><option>405 — León</option><option>409 — León</option><option>420 — León</option></select>
+        </div>
+
+        <div class="col-12">
+          <div class="alert alert-info mb-0 small">
+            <b>Vista previa del mensaje para WhatsApp:</b><br>
+            <span class="font-monospace">*Pedro López* – Carga: mañana 2/dic a las 10:00 am<br>
+            Lugar de carga: Celaya – Cliente: Frutas del Bajío<br>
+            Destino: Walmart Culiacán → se reporta en patio Tijuana<br>
+            Tracto 12 · Caja 405 · *35 °F*<br>
+            Orden: 12345</span>
+          </div>
+        </div>
+
+        <div class="col-12 d-flex gap-2 justify-content-end">
+          <button type="button" class="btn btn-outline-secondary">Cancelar</button>
+          <button type="button" class="btn btn-primary">Guardar viaje</button>
+          <button type="button" class="btn btn-wa"><i class="bi bi-whatsapp"></i> Guardar y enviar por WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CAMBIO A MEDIO VIAJE ================= -->
+<div class="tab-pane fade" id="cambio">
+  <div class="card mx-auto" style="max-width:760px">
+    <div class="card-header"><i class="bi bi-arrow-left-right"></i> Cambio a medio viaje — Orden 12301</div>
+    <div class="card-body">
+      <p class="text-muted small mb-3">Actual: Martín Ruiz · Tracto 9 · Caja 401 (cargada) · Destino Tijuana</p>
+      <form class="row g-3">
+        <div class="col-12">
+          <label class="form-label">¿Qué se cambia?</label><br>
+          <div class="btn-group" role="group">
+            <input type="radio" class="btn-check" name="que" id="q1" checked><label class="btn btn-outline-primary" for="q1">Operador</label>
+            <input type="radio" class="btn-check" name="que" id="q2"><label class="btn btn-outline-primary" for="q2">Tracto</label>
+            <input type="radio" class="btn-check" name="que" id="q3" disabled><label class="btn btn-outline-secondary" for="q3" title="Va cargada">Caja <i class="bi bi-lock"></i></label>
+          </div>
+          <div class="form-text">La caja no se puede cambiar porque va cargada.</div>
+        </div>
+        <div class="col-md-6"><label class="form-label">Nuevo operador (lo escoge logística)</label>
+          <select class="form-select"><option>Jorge Salas — Culiacán</option><option>Raúl Mendoza — México</option></select></div>
+        <div class="col-md-6"><label class="form-label">Qué pasa con el que sale</label>
+          <select class="form-select"><option>No disponible — enfermedad</option><option>Incapacidad</option><option>Permiso</option></select></div>
+        <div class="col-md-6"><label class="form-label">Dónde</label><input class="form-control" value="Hermosillo, Son."></div>
+        <div class="col-md-6"><label class="form-label">Cuándo</label><input type="datetime-local" class="form-control" value="2026-12-01T11:30"></div>
+        <div class="col-12"><label class="form-label">Motivo</label><textarea class="form-control" rows="2">Operador con fiebre, se queda en Hermosillo.</textarea></div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary">Cancelar</button>
+          <button type="button" class="btn btn-primary">Guardar cambio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FILA ================= -->
+<div class="tab-pane fade" id="fila">
+  <div class="card mx-auto" style="max-width:760px">
+    <div class="card-header"><i class="bi bi-list-ol"></i> Fila de operadores — León (León + México)</div>
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>#</th><th>Operador</th><th>Dónde está</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Luis Gómez</td><td>León</td><td><span class="badge text-bg-secondary">Vacaciones hasta 10/dic</span> <small class="text-muted">se salta</small></td><td></td></tr>
+        <tr class="table-success"><td>2</td><td><b>Raúl Mendoza</b></td><td>México</td><td><span class="badge e-disponible">Siguiente en turno</span></td><td></td></tr>
+        <tr><td>3</td><td>Hugo Torres</td><td>León</td><td><span class="badge e-confirmar">Por confirmar regreso (hoy)</span></td>
+          <td class="text-end"><button class="btn btn-sm btn-outline-success">Ya se reportó</button> <button class="btn btn-sm btn-outline-secondary">Cambiar fecha</button></td></tr>
+        <tr><td>4</td><td>Daniel Ríos</td><td>León</td><td><span class="badge e-disponible">Disponible</span></td><td></td></tr>
+        <tr><td>5</td><td>Felipe Cruz</td><td>México</td><td><span class="badge e-disponible">Disponible</span></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="card-footer small text-muted">En viaje / comprometidos no aparecen en la fila; al liberar su viaje se forman al final.</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===== Ventanas ===== -->
+<div class="modal fade" id="mLiberar" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Liberar viaje — Orden 12301</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <p>Martín Ruiz se formará <b>al final de la fila de Tijuana</b>. Tracto 9 queda disponible en Tijuana; la caja 401 sigue a USA.</p>
+    <label class="form-label">¿El operador pidió algo?</label>
+    <select class="form-select"><option>No, se forma normal</option><option>Vacaciones</option><option>Incapacidad</option><option>Permiso</option></select>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button><button class="btn btn-success">Sí, liberar</button></div>
+</div></div></div>
+
+<div class="modal fade" id="mCancelar" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title text-danger">Cancelar viaje — Orden 12345</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <p>Pedro López <b>regresa a su lugar</b> en la fila. Tracto 12 y caja 405 quedan disponibles.</p>
+    <label class="form-label">Motivo (obligatorio)</label><textarea class="form-control" rows="2"></textarea>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button><button class="btn btn-danger">Sí, cancelar</button></div>
+</div></div></div>
+
+<div class="modal fade" id="mReprogramar" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Reprogramar — Orden 12345</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="mb-2"><label class="form-label">Nueva fecha y hora de carga</label><input type="datetime-local" class="form-control" value="2026-12-03T10:00"></div>
+    <div class="mb-2"><label class="form-label">Nueva llegada estimada</label><input type="datetime-local" class="form-control" value="2026-12-05T12:00"></div>
+    <label class="form-label">Motivo</label><input class="form-control" value="El cliente cambió al 3/dic">
+    <div class="form-text">Operador, tracto y caja conservan el viaje.</div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button><button class="btn btn-primary">Guardar</button></div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

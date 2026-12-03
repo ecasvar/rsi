@@ -1,0 +1,50 @@
+# Guía de uso de SRI — logística
+
+Cada patio entra con su propio usuario (León: Orlando; Tijuana: Araceli). Lo que hace cada quien queda en la bitácora con su nombre.
+
+## Inicio (tablero)
+- Arriba, los contadores: **por cargar, en viaje, atrasados, por llegar, operadores y taller**. Al darles clic llevan a su lista.
+- **Atrasados** (amarillo): ya pasó su llegada estimada y no se han liberado → revisar el GPS.
+- **Siguiente en turno**: los próximos 3 de cada lugar. Si alguien regresa hoy de vacaciones o permiso, sale con el botón **"Ya se reportó"**.
+- **Disponibles por lugar**, **comprometido** (apartado en viajes por cargar), **taller** y **cajas en USA**.
+- Se actualiza solo cada 2 minutos.
+
+## Capturar un viaje (Viajes → Nuevo viaje)
+1. Escoge **de dónde sale** (León o México; en Tijuana: Tijuana, Culiacán o Los Mochis). Eso decide qué operador, tractos y cajas aparecen.
+2. Llena fecha de carga, cliente, lugar de carga, destino y **dónde se reporta**.
+3. Temperatura en °F o marca **SECO**.
+4. El **operador** sale solo: es el siguiente de la fila de ese lugar (no se cambia). Si no hay, guarda **sin operador** y asígnalo después.
+5. **Caja** obligatoria; **tracto** puede quedar pendiente.
+6. **Guardar y enviar por WhatsApp** abre WhatsApp con el mensaje listo para el operador.
+
+Si la caja **sigue a USA** (viajes de León que se reportan en Tijuana), marca la casilla: al liberar, la caja queda en Tijuana como "En USA".
+
+## Mientras está por cargar
+- **Corregir datos**, **Reprogramar** (conserva operador y equipo) o **Cancelar** (el operador regresa a su lugar en la fila).
+
+## Ya cargado / en viaje
+- **Cambio a medio viaje**: de operador, tracto o caja. Siempre pide **dónde, cuándo y por qué**.
+  - Operador: escoges al reemplazo; el que sale queda no disponible en el lugar que digas.
+  - Tracto o caja: el que sale va a taller o queda disponible en un lugar.
+  - Caja: indica si va **vacía** o si se hace **trasbordo** de la carga.
+- **Llegada estimada**: se puede cambiar en cualquier momento.
+
+## Liberar
+Lo puede liberar el patio que lo capturó o el que lo recibe. Indica si el operador pidió algo (vacaciones, permiso…).
+- El operador se forma **al final de la fila** del lugar donde se reportó.
+- Tracto y caja quedan disponibles ahí (o la caja "En USA" si sigue a USA).
+
+## Tijuana
+- Captura sus viajes al sur; se reportan en **León o México**. Las cajas que regresan de USA aparecen marcadas.
+- **Regreso en vacío** (botón en Viajes): sin cliente ni carga; el operador es el siguiente de la fila; tracto obligatorio, caja opcional.
+- En **Taller / USA**, si una caja de USA regresa vacía: botón **"Regresó vacía"**.
+
+## Fila de operadores
+- Marcar **no disponible** (vacaciones, incapacidad, enfermedad, permiso) con o sin fecha de regreso: conserva su lugar y se lo salta.
+- El día de regreso aparece como **"por confirmar regreso"** hasta darle **"Ya se reportó"**.
+
+## Taller / USA
+- **Mandar a taller** un tracto o caja que no va en viaje (si va en viaje, usa el cambio a medio viaje). Mientras está en taller no aparece en ningún lado.
+- **Sacar de taller**: queda disponible en León.
+
+Las bitácoras (fila, viajes, asignaciones y taller) **no se pueden editar ni borrar**.

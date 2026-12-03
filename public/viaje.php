@@ -1,0 +1,243 @@
+<?php
+// Detalle de un viaje: datos, mensaje para el operador, acciones y bitácora.
+declare(strict_types=1);
+require __DIR__ . '/../app/inicio.php';
+require __DIR__ . '/../app/vista.php';
+require_once __DIR__ . '/../app/medio_viaje.php';
+
+$u = requerir_login();
+$id = (int)($_GET['id'] ?? 0);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verificar();
+    try {
+        switch ((string)($_POST['accion'] ?? '')) {
+            case 'asignar_operador':
+                aviso('Operador asignado: ' . viaje_asignar_operador($id, $u) . '.');
+                break;
+            case 'asignar_tracto':
+                viaje_asignar_tracto($id, (int)($_POST['tracto_id'] ?? 0), $u);
+                aviso('Tracto asignado.');
+                break;
+            case 'reprogramar':
+                viaje_reprogramar($id, (string)($_POST['fecha_carga'] ?? ''), (string)($_POST['llegada_estimada'] ?? ''), (string)($_POST['motivo'] ?? ''), $u);
+                aviso('Viaje reprogramado. Operador, tracto y caja conservan el viaje.');
+                break;
+            case 'cancelar':
+                viaje_cancelar($id, (string)($_POST['motivo'] ?? ''), $u);
+                aviso('Viaje cancelado. El operador regresó a su lugar en la fila; tracto y caja quedaron libres.');
+                break;
+            case 'liberar':
+                viaje_liberar($id, (string)($_POST['motivo_pidio'] ?? ''), (string)($_POST['regreso'] ?? ''), $u);
+                aviso('Viaje liberado.');
+                break;
+            case 'llegada':
+                viaje_llegada($id, (string)($_POST['llegada_estimada'] ?? ''), $u);
+                aviso('Llegada estimada guardada.');
+                break;
+            default:
+                throw new RuntimeException('Acción no válida.');
+        }
+    } catch (RuntimeException $ex) {
+        aviso($ex->getMessage(), 'danger');
+    }
+    redirigir('/viaje.php?id=' . $id);
+}
+
+$v = viaje_leer($id);
+if (!$v) {
+    http_response_code(404);
+    exit('Viaje no encontrado.');
+}
+$esMio = (int)$v['patio_id'] === (int)$u['patio_id'];
+$loRecibo = (int)$v['patio_reporte_id'] === (int)$u['patio_id'];
+if (!$esMio && !$loRecibo) {
+    http_response_code(404);
+    exit('Viaje no encontrado.');
+}
+$estado = viaje_estado($v);
+[$estadoTxt, $estadoCls] = ESTADOS_VIAJE[$estado];
+$activo = $v['estado'] === 'activo';
+$porCargar = $estado === 'por_cargar';
+$wa = enlace_whatsapp($v);
+$mensaje = mensaje_operador($v);
+$tractosLibres = ($esMio && $activo && !$v['tracto_id']) ? equipo_disponible('tracto', (int)$v['lugar_salida_id']) : [];
+
+$st = db()->prepare('SELECT b.fecha, b.evento, b.detalle, us.nombre AS usuario FROM bitacora_viajes b LEFT JOIN usuarios us ON us.id = b.usuario_id WHERE b.viaje_id = ? ORDER BY b.fecha, b.id');
+$st->execute([$id]);
+$bitacora = $st->fetchAll();
+$st = db()->prepare('SELECT a.*, t.nombre AS le_tocaba, s.nombre AS asignado FROM bitacora_asignaciones a LEFT JOIN operadores t ON t.id = a.le_tocaba_id JOIN operadores s ON s.id = a.asignado_id WHERE a.viaje_id = ? ORDER BY a.fecha');
+$st->execute([$id]);
+$asignaciones = $st->fetchAll();
+
+$dt = fn($x) => $x ? date('Y-m-d\TH:i', strtotime((string)$x)) : '';
+$fh = fn($x) => $x ? date('d/m/Y H:i', strtotime((string)$x)) : '—';
+
+encabezado('Viaje ' . viaje_folio($v), $u, 'viajes');
+?>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 mb-0">Viaje <?= e(viaje_folio($v)) ?> <span class="badge <?= e($estadoCls) ?>"><?= e($estadoTxt) ?></span>
+    <?php if (viaje_atrasado($v)): ?><span class="badge e-atrasado"><i class="bi bi-exclamation-triangle"></i> Pasó su llegada estimada — revisar GPS</span><?php endif; ?>
+  </h1>
+  <a href="/viajes.php" class="btn btn-sm btn-outline-secondary">Regresar a viajes</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header">Datos del viaje <small class="text-muted fw-normal">— patio <?= e($v['patio']) ?>, capturó <?= e($v['capturo']) ?></small></div>
+      <table class="table mb-0">
+        <tr><th style="width:190px">Carga</th><td><?= e($fh($v['fecha_carga'])) ?> · sale de <b><?= e($v['lugar_salida']) ?></b></td></tr>
+        <?php if ($v['vacio']): ?>
+        <tr><th>Tipo</th><td><span class="badge text-bg-secondary">REGRESO EN VACÍO</span> sin cliente ni carga</td></tr>
+        <?php else: ?>
+        <tr><th>Cliente</th><td><?= e($v['cliente']) ?></td></tr>
+        <tr><th>Lugar de carga</th><td><?= e($v['lugar_carga']) ?></td></tr>
+        <?php endif; ?>
+        <tr><th>Destino</th><td><?= e($v['destino']) ?><?= $v['sigue_usa'] ? ' <span class="badge text-bg-info">caja sigue a USA</span>' : '' ?></td></tr>
+        <tr><th>Se reporta en</th><td><?= e($v['lugar_reporte']) ?></td></tr>
+        <tr><th>Orden</th><td><?= e($v['orden'] ?? '—') ?></td></tr>
+        <tr><th>Temperatura</th><td><b><?= e(viaje_temp_texto($v)) ?></b></td></tr>
+        <tr><th>Llegada estimada</th><td><?= e($fh($v['llegada_estimada'])) ?></td></tr>
+        <tr><th>Maniobras</th><td><?= e($v['maniobras'] ?? '—') ?></td></tr>
+        <tr><th>Operador</th><td><?= $v['operador'] ? e($v['operador']) : '<span class="badge text-bg-warning">Sin operador</span>' ?></td></tr>
+        <tr><th>Tracto</th><td><?= $v['tracto'] ? e($v['tracto']) : '<span class="badge text-bg-warning">Pendiente</span>' ?></td></tr>
+        <tr><th>Caja</th><td><?= $v['caja'] ? e($v['caja']) . ($v['caja_tamano'] === '48' ? ' (48 pies)' : '') : 'Sin caja (sólo tracto)' ?></td></tr>
+      </table>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">Bitácora del viaje</div>
+      <table class="table table-sm mb-0">
+        <?php foreach ($bitacora as $b): ?>
+        <tr><td class="num small text-nowrap"><?= e($fh($b['fecha'])) ?></td><td class="small"><?= e($b['detalle']) ?></td><td class="small text-muted"><?= e($b['usuario'] ?? 'Sistema') ?></td></tr>
+        <?php endforeach; ?>
+      </table>
+      <?php foreach ($asignaciones as $a): ?>
+      <div class="card-footer small">
+        <b>Asignación:</b> le tocaba (primero de toda la fila) a <?= e($a['le_tocaba'] ?? '—') ?>; se le dio a <b><?= e($a['asignado']) ?></b> (primero en el lugar de salida).
+        <?= $a['saltados'] ? 'Se saltó a: ' . e($a['saltados']) . '.' : 'No se saltó a nadie.' ?>
+      </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <?php if ($v['operador_id'] && $activo): ?>
+    <div class="card mb-3 <?= isset($_GET['wa']) ? 'border-success border-2' : '' ?>">
+      <div class="card-header">Mensaje para el operador</div>
+      <div class="card-body">
+        <div class="mensaje-op border rounded p-2 bg-light mb-2"><?= e($mensaje) ?></div>
+        <?php if ($wa): ?>
+          <a class="btn btn-wa" target="_blank" rel="noopener" href="<?= e($wa) ?>"><i class="bi bi-whatsapp"></i> Enviar por WhatsApp</a>
+        <?php else: ?>
+          <div class="small text-danger mb-2">El operador no tiene celular registrado; usa "Copiar mensaje".</div>
+        <?php endif; ?>
+        <button type="button" class="btn btn-outline-secondary" data-copiar="<?= e($mensaje) ?>"><i class="bi bi-clipboard"></i> Copiar mensaje</button>
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if (!$esMio && $loRecibo && $activo && !$porCargar): ?>
+    <div class="card mb-3"><div class="card-header">Acciones (patio que recibe)</div><div class="card-body d-grid">
+      <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#mLiberar"><i class="bi bi-check2-circle"></i> Liberar viaje</button>
+    </div></div>
+    <?php endif; ?>
+    <?php if ($esMio && $activo): ?>
+    <div class="card mb-3">
+      <div class="card-header">Acciones</div>
+      <div class="card-body d-grid gap-2">
+        <?php if (!$v['operador_id']): ?>
+        <form method="post"><?= csrf_campo() ?><input type="hidden" name="accion" value="asignar_operador">
+          <button class="btn btn-primary w-100"><i class="bi bi-person-plus"></i> Asignar operador (siguiente de la fila en <?= e($v['lugar_salida']) ?>)</button></form>
+        <?php endif; ?>
+        <?php if (!$v['tracto_id']): ?>
+        <form method="post" class="input-group"><?= csrf_campo() ?><input type="hidden" name="accion" value="asignar_tracto">
+          <select class="form-select" name="tracto_id" required><option value="">Tracto…</option>
+            <?php foreach ($tractosLibres as $t): ?><option value="<?= e($t['id']) ?>"><?= e($t['numero']) ?></option><?php endforeach; ?></select>
+          <button class="btn btn-primary">Asignar tracto</button></form>
+        <?php endif; ?>
+        <?php if ($porCargar): ?>
+          <?php if (!$v['vacio']): ?><a class="btn btn-outline-secondary" href="/viaje_form.php?id=<?= e($v['id']) ?>"><i class="bi bi-pencil"></i> Corregir datos</a><?php endif; ?>
+          <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#mReprogramar"><i class="bi bi-calendar-event"></i> Reprogramar</button>
+          <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#mCancelar"><i class="bi bi-x-circle"></i> Cancelar viaje</button>
+        <?php else: ?>
+          <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#mLiberar"><i class="bi bi-check2-circle"></i> Liberar viaje</button>
+          <div class="small text-muted mt-1">Cambio a medio viaje:</div>
+          <div class="btn-group">
+            <a class="btn btn-outline-secondary" href="/viaje_cambio.php?id=<?= e($v['id']) ?>&tipo=operador">Operador</a>
+            <a class="btn btn-outline-secondary" href="/viaje_cambio.php?id=<?= e($v['id']) ?>&tipo=tracto">Tracto</a>
+            <?php if ($v['caja_id']): ?><a class="btn btn-outline-secondary" href="/viaje_cambio.php?id=<?= e($v['id']) ?>&tipo=caja">Caja</a><?php endif; ?>
+          </div>
+        <?php endif; ?>
+        <form method="post" class="input-group mt-2"><?= csrf_campo() ?><input type="hidden" name="accion" value="llegada">
+          <span class="input-group-text">Llegada est.</span>
+          <input type="datetime-local" class="form-control" name="llegada_estimada" value="<?= e($dt($v['llegada_estimada'])) ?>">
+          <button class="btn btn-outline-primary">Guardar</button></form>
+      </div>
+    </div>
+    <?php endif; ?>
+  </div>
+</div>
+
+<?php if (($esMio || $loRecibo) && $activo && !$porCargar): ?>
+<div class="modal fade" id="mLiberar" tabindex="-1"><div class="modal-dialog"><form method="post" class="modal-content">
+  <?= csrf_campo() ?><input type="hidden" name="accion" value="liberar">
+  <div class="modal-header"><h5 class="modal-title">Liberar <?= e(viaje_folio($v)) ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <?php if (!$v['operador_id'] || !$v['tracto_id']): ?>
+      <div class="alert alert-danger">Para liberar, el viaje debe tener operador y tracto.</div>
+    <?php endif; ?>
+    <ul class="small">
+      <li><b><?= e($v['operador'] ?? '—') ?></b> se forma <b>al final de la fila</b> en <?= e($v['lugar_reporte']) ?>.</li>
+      <li>Tracto <?= e($v['tracto'] ?? '—') ?> queda disponible en <?= e($v['lugar_reporte']) ?>.</li>
+      <li><?= !$v['caja_id'] ? 'Va sin caja.' : ($v['sigue_usa'] ? 'Caja ' . e($v['caja']) . ' <b>sigue a USA</b>: queda en Tijuana marcada "En USA".' : 'Caja ' . e($v['caja']) . ' queda disponible en ' . e($v['lugar_reporte']) . '.') ?></li>
+    </ul>
+    <label class="form-label">¿El operador pidió algo?</label>
+    <select class="form-select mb-2" name="motivo_pidio">
+      <option value="">No, se forma normal</option>
+      <?php foreach (MOTIVOS_NO_DISP as $k => $t): ?><option value="<?= e($k) ?>"><?= e($t) ?></option><?php endforeach; ?>
+    </select>
+    <label class="form-label small">Regresa el (si pidió algo; vacío = sin fecha)</label>
+    <input type="date" class="form-control" name="regreso" min="<?= e(date('Y-m-d')) ?>">
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button><button class="btn btn-success">Sí, liberar</button></div>
+</form></div></div>
+<?php endif; ?>
+
+<?php if ($esMio && $porCargar && $activo): ?>
+<div class="modal fade" id="mReprogramar" tabindex="-1"><div class="modal-dialog"><form method="post" class="modal-content">
+  <?= csrf_campo() ?><input type="hidden" name="accion" value="reprogramar">
+  <div class="modal-header"><h5 class="modal-title">Reprogramar <?= e(viaje_folio($v)) ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="mb-2"><label class="form-label">Nueva fecha y hora de carga</label><input type="datetime-local" class="form-control" name="fecha_carga" value="<?= e($dt($v['fecha_carga'])) ?>" required></div>
+    <div class="mb-2"><label class="form-label">Llegada estimada (opcional)</label><input type="datetime-local" class="form-control" name="llegada_estimada" value="<?= e($dt($v['llegada_estimada'])) ?>"></div>
+    <label class="form-label">Motivo *</label><input class="form-control" name="motivo" maxlength="300" required placeholder="Ej. el cliente cambió al día 3">
+    <div class="form-text">Operador, tracto y caja conservan el viaje.</div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button><button class="btn btn-primary">Guardar</button></div>
+</form></div></div>
+
+<div class="modal fade" id="mCancelar" tabindex="-1"><div class="modal-dialog"><form method="post" class="modal-content">
+  <?= csrf_campo() ?><input type="hidden" name="accion" value="cancelar">
+  <div class="modal-header"><h5 class="modal-title text-danger">Cancelar <?= e(viaje_folio($v)) ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <p><?= $v['operador'] ? e($v['operador']) . ' <b>regresa a su lugar</b> en la fila. ' : '' ?>Tracto y caja quedan disponibles. No se puede deshacer.</p>
+    <label class="form-label">Motivo *</label><textarea class="form-control" name="motivo" rows="2" maxlength="300" required></textarea>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No</button><button class="btn btn-danger">Sí, cancelar</button></div>
+</form></div></div>
+<?php endif; ?>
+
+<script>
+document.querySelectorAll('[data-copiar]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.innerHTML;
+    navigator.clipboard.writeText(b.dataset.copiar).then(function () {
+      b.innerHTML = '<i class="bi bi-check2"></i> Copiado';
+      setTimeout(function () { b.innerHTML = t; }, 1500);
+    });
+  });
+});
+</script>
+<?php pie();

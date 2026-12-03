@@ -1,0 +1,4 @@
+config/config.local.php
+var/
+.claude/settings.local.json
+*.log
