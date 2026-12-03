@@ -51,7 +51,7 @@ function tabla_viajes(array $viajes, bool $porLlegar = false): void
           <td class="num text-nowrap"><?= $v['llegada_estimada'] ? e(date('d/m H:i', strtotime($v['llegada_estimada']))) : '<span class="text-muted">—</span>' ?>
             <?php if ($atrasado): ?><div><span class="badge e-atrasado"><i class="bi bi-exclamation-triangle"></i> Revisar GPS</span></div><?php endif; ?></td>
           <td class="text-end text-nowrap">
-            <?= $porLlegar ? '' : botones_mensaje($v) ?>
+            <?= botones_mensaje($v) ?>
             <a class="btn btn-sm btn-outline-primary" href="/viaje.php?id=<?= e($v['id']) ?>">Abrir</a>
           </td>
         </tr>
