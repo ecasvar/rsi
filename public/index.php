@@ -46,7 +46,7 @@ encabezado('Tablero', $u, 'inicio');
 <?php if ($t['atrasados']): ?>
 <div class="card mb-3 border-warning" id="atrasados">
   <div class="card-header bg-warning-subtle"><i class="bi bi-exclamation-triangle"></i> Atrasados — ya pasó su llegada estimada y no se han liberado</div>
-  <?php tabla_viajes($t['atrasados']); ?>
+  <?php tabla_viajes($t['atrasados'], false, true); ?>
 </div>
 <?php endif; ?>
 
@@ -54,15 +54,15 @@ encabezado('Tablero', $u, 'inicio');
   <div class="col-xl-8">
     <div class="card mb-3">
       <div class="card-header"><span class="badge e-porcargar me-2"><?= count($t['por_cargar']) ?></span> Por cargar</div>
-      <?php tabla_viajes($t['por_cargar']); ?>
+      <?php tabla_viajes($t['por_cargar'], false, true); ?>
     </div>
     <div class="card mb-3">
       <div class="card-header"><span class="badge e-enviaje me-2"><?= count($t['en_viaje']) ?></span> En viaje</div>
-      <?php tabla_viajes($t['en_viaje']); ?>
+      <?php tabla_viajes($t['en_viaje'], false, true); ?>
     </div>
     <div class="card mb-3">
       <div class="card-header"><span class="badge text-bg-info me-2"><?= count($t['por_llegar']) ?></span> Por llegar a <?= e($u['patio']) ?></div>
-      <?php tabla_viajes($t['por_llegar'], true); ?>
+      <?php tabla_viajes($t['por_llegar'], true, true); ?>
     </div>
   </div>
 
