@@ -7,14 +7,19 @@ require_once __DIR__ . '/viajes.php';
 /** Botones de WhatsApp y copiar mensaje para un viaje. */
 function botones_mensaje(array $v): string
 {
+    if (!$v['operador_id']) {
+        return '';
+    }
+    // Por cargar: se le mandan los datos del viaje. Ya en camino: sólo preguntar cómo va.
+    $porCargar = viaje_estado($v) === 'por_cargar';
+    $texto = $porCargar ? mensaje_operador($v) : mensaje_seguimiento($v);
+    $titulo = $porCargar ? 'Mandar los datos del viaje por WhatsApp' : 'Preguntar por WhatsApp cómo va';
     $html = '';
-    $wa = enlace_whatsapp($v);
-    if ($v['operador_id'] && $wa) {
-        $html .= '<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="' . e($wa) . '" title="Abrir WhatsApp con el mensaje"><i class="bi bi-whatsapp"></i></a> ';
+    $wa = enlace_whatsapp($v, $texto);
+    if ($wa) {
+        $html .= '<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="' . e($wa) . '" title="' . e($titulo) . '"><i class="bi bi-whatsapp"></i></a> ';
     }
-    if ($v['operador_id']) {
-        $html .= '<button type="button" class="btn btn-sm btn-outline-secondary" title="Copiar mensaje" data-copiar="' . e(mensaje_operador($v)) . '"><i class="bi bi-clipboard"></i></button> ';
-    }
+    $html .= '<button type="button" class="btn btn-sm btn-outline-secondary" title="Copiar: ' . e($texto) . '" data-copiar="' . e($texto) . '"><i class="bi bi-clipboard"></i></button> ';
     return $html;
 }
 

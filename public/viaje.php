@@ -124,13 +124,28 @@ encabezado('Viaje ' . viaje_folio($v), $u, 'viajes');
 
   <div class="col-lg-5">
     <?php if ($v['operador_id'] && $activo): ?>
+    <?php if (!$porCargar): $seg = mensaje_seguimiento($v); $waSeg = enlace_whatsapp($v, $seg); ?>
+    <div class="card mb-3">
+      <div class="card-header">Seguimiento <small class="text-muted fw-normal">— ya va en camino con sus datos y papeles</small></div>
+      <div class="card-body">
+        <div class="mensaje-op border rounded p-2 bg-light mb-2"><?= e($seg) ?></div>
+        <?php if ($waSeg): ?>
+          <a class="btn btn-wa" target="_blank" rel="noopener" href="<?= e($waSeg) ?>"><i class="bi bi-whatsapp"></i> Preguntar cómo va</a>
+        <?php else: ?>
+          <div class="small text-danger mb-2">El operador no tiene celular registrado; usa "Copiar".</div>
+        <?php endif; ?>
+        <button type="button" class="btn btn-outline-secondary" data-copiar="<?= e($seg) ?>"><i class="bi bi-clipboard"></i> Copiar</button>
+        <div class="form-text">En WhatsApp puedes cambiar el texto antes de enviarlo.</div>
+      </div>
+    </div>
+    <?php endif; ?>
     <div class="card mb-3 <?= isset($_GET['wa']) ? 'border-success border-2' : '' ?>">
-      <div class="card-header">Mensaje para el operador</div>
+      <div class="card-header"><?= $porCargar ? 'Mensaje para el operador' : 'Datos del viaje <small class="text-muted fw-normal">— por si hay que reenviarlos</small>' ?></div>
       <div class="card-body">
         <div class="mensaje-op border rounded p-2 bg-light mb-2"><?= e($mensaje) ?></div>
-        <?php if ($wa): ?>
+        <?php if ($wa && $porCargar): ?>
           <a class="btn btn-wa" target="_blank" rel="noopener" href="<?= e($wa) ?>"><i class="bi bi-whatsapp"></i> Enviar por WhatsApp</a>
-        <?php else: ?>
+        <?php elseif (!$wa && $porCargar): ?>
           <div class="small text-danger mb-2">El operador no tiene celular registrado; usa "Copiar mensaje".</div>
         <?php endif; ?>
         <button type="button" class="btn btn-outline-secondary" data-copiar="<?= e($mensaje) ?>"><i class="bi bi-clipboard"></i> Copiar mensaje</button>

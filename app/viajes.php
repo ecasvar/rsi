@@ -577,11 +577,18 @@ function mensaje_operador(array $v): string
     return implode("\n", $lineas);
 }
 
-/** Enlace que abre WhatsApp con el mensaje ya escrito (null si el operador no tiene celular). */
-function enlace_whatsapp(array $v): ?string
+/** Mensaje corto para preguntar cómo va (viajes ya en camino: ya tiene sus datos y papeles). */
+function mensaje_seguimiento(array $v): string
+{
+    $nombre = explode(' ', trim((string)($v['operador'] ?? '')))[0];
+    return 'Hola ' . $nombre . ', ¿cómo vas? ¿Dónde te encuentras?';
+}
+
+/** Enlace que abre WhatsApp con el mensaje ya escrito (null si el operador no tiene celular). Por omisión, los datos del viaje. */
+function enlace_whatsapp(array $v, ?string $texto = null): ?string
 {
     if (empty($v['operador_celular']) || !preg_match('/^\d{10}$/', $v['operador_celular'])) {
         return null;
     }
-    return 'https://wa.me/52' . $v['operador_celular'] . '?text=' . rawurlencode(mensaje_operador($v));
+    return 'https://wa.me/52' . $v['operador_celular'] . '?text=' . rawurlencode($texto ?? mensaje_operador($v));
 }

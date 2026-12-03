@@ -2,3 +2,4 @@ config/config.local.php
 var/
 .claude/settings.local.json
 *.log
+capturas_roll_30nov/

@@ -23,6 +23,7 @@ Si la caja **sigue a USA** (viajes de León que se reportan en Tijuana), marca l
 - **Corregir datos**, **Reprogramar** (conserva operador y equipo) o **Cancelar** (el operador regresa a su lugar en la fila).
 
 ## Ya cargado / en viaje
+- El botón de **WhatsApp** ya no manda otra vez los datos del viaje (ya los tiene, con sus papeles): abre la conversación con *"Hola …, ¿cómo vas? ¿Dónde te encuentras?"*, que puedes cambiar antes de enviar. En el detalle del viaje siguen los datos con "Copiar mensaje" por si hay que reenviarlos.
 - **Cambio a medio viaje**: de operador, tracto o caja. Siempre pide **dónde, cuándo y por qué**.
   - Operador: escoges al reemplazo; el que sale queda no disponible en el lugar que digas.
   - Tracto o caja: el que sale va a taller o queda disponible en un lugar.
