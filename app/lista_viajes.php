@@ -10,16 +10,16 @@ function botones_mensaje(array $v): string
     if (!$v['operador_id']) {
         return '';
     }
-    // Por cargar: se le mandan los datos del viaje. Ya en camino: sólo preguntar cómo va.
-    $porCargar = viaje_estado($v) === 'por_cargar';
-    $texto = $porCargar ? mensaje_operador($v) : mensaje_seguimiento($v);
-    $titulo = $porCargar ? 'Mandar los datos del viaje por WhatsApp' : 'Preguntar por WhatsApp cómo va';
+    // En la lista el ícono sólo abre la conversación con el operador (sin mensaje).
+    // Los datos del viaje se mandan desde el detalle o al guardar el viaje.
     $html = '';
-    $wa = enlace_whatsapp($v, $texto);
+    $wa = enlace_whatsapp($v, '');
     if ($wa) {
-        $html .= '<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="' . e($wa) . '" title="' . e($titulo) . '"><i class="bi bi-whatsapp"></i></a> ';
+        $html .= '<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="' . e($wa) . '" title="Abrir WhatsApp con ' . e($v['operador']) . '"><i class="bi bi-whatsapp"></i></a> ';
     }
-    $html .= '<button type="button" class="btn btn-sm btn-outline-secondary" title="Copiar: ' . e($texto) . '" data-copiar="' . e($texto) . '"><i class="bi bi-clipboard"></i></button> ';
+    if (viaje_estado($v) === 'por_cargar') {
+        $html .= '<button type="button" class="btn btn-sm btn-outline-secondary" title="Copiar los datos del viaje" data-copiar="' . e(mensaje_operador($v)) . '"><i class="bi bi-clipboard"></i></button> ';
+    }
     return $html;
 }
 

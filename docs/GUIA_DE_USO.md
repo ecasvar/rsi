@@ -19,11 +19,14 @@ Cada patio entra con su propio usuario (León: Orlando; Tijuana: Araceli). Lo qu
 
 Si la caja **sigue a USA** (viajes de León que se reportan en Tijuana), marca la casilla: al liberar, la caja queda en Tijuana como "En USA".
 
+## Ícono de WhatsApp en las listas
+En por cargar, en viaje, atrasados y el tablero, el ícono verde **sólo abre la conversación** con el operador, sin mensaje, para platicar con él. Sale si el operador tiene celular capturado.
+
 ## Mientras está por cargar
 - **Corregir datos**, **Reprogramar** (conserva operador y equipo) o **Cancelar** (el operador regresa a su lugar en la fila).
 
 ## Ya cargado / en viaje
-- El botón de **WhatsApp** ya no manda otra vez los datos del viaje (ya los tiene, con sus papeles): abre la conversación con *"Hola …, ¿cómo vas? ¿Dónde te encuentras?"*, que puedes cambiar antes de enviar. En el detalle del viaje siguen los datos con "Copiar mensaje" por si hay que reenviarlos.
+- En el detalle del viaje, **"Preguntar cómo va"** abre WhatsApp con *"Hola …, ¿cómo vas? ¿Dónde te encuentras?"* (lo puedes cambiar antes de enviar). Los datos del viaje siguen ahí con "Copiar mensaje" por si hay que reenviarlos.
 - **Cambio a medio viaje**: de operador, tracto o caja. Siempre pide **dónde, cuándo y por qué**.
   - Operador: escoges al reemplazo; el que sale queda no disponible en el lugar que digas.
   - Tracto o caja: el que sale va a taller o queda disponible en un lugar.
