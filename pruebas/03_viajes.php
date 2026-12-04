@@ -14,7 +14,7 @@ $pdo->exec("UPDATE operadores SET activo=0 WHERE nombre='NUEVO PRUEBA'");
 $orl = $pdo->query("SELECT u.*, p.nombre patio FROM usuarios u JOIN patios p ON p.id=u.patio_id WHERE usuario='orlando'")->fetch();
 $ara = $pdo->query("SELECT u.*, p.nombre patio FROM usuarios u JOIN patios p ON p.id=u.patio_id WHERE usuario='araceli'")->fetch();
 $q = fn($sql) => $pdo->query($sql)->fetchColumn();
-$cli = (int)$q("SELECT id FROM clientes LIMIT 1");
+$cli = (int)$q("SELECT id FROM clientes WHERE oculto = 0 LIMIT 1");
 $caja = fn($n) => (int)$q("SELECT id FROM cajas WHERE numero='$n'");
 $tracto = fn($n) => (int)$q("SELECT id FROM tractos WHERE numero='$n'");
 $opn = fn($id) => $q("SELECT nombre FROM operadores WHERE id=" . (int)$id);

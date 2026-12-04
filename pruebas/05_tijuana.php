@@ -22,7 +22,7 @@ $casa = [1=>1,2=>1,3=>1,4=>1,5=>1,6=>2,7=>2,8=>2,9=>3,10=>3,11=>3,12=>3];
 foreach ($pdo->query("SELECT id, lugar_id FROM operadores o WHERE activo=1 AND NOT EXISTS (SELECT 1 FROM viajes v WHERE v.operador_activo=o.id)")->fetchAll() as $r)
     if (isset($casa[$r['id']]) && $casa[$r['id']] !== (int)$r['lugar_id']) en_transaccion(fn() => fila_formar_al_final((int)$r['id'], $casa[$r['id']], 'Reinicio de prueba', (int)$orl['id']));
 
-$cli = (int)$q("SELECT id FROM clientes LIMIT 1");
+$cli = (int)$q("SELECT id FROM clientes WHERE oculto = 0 LIMIT 1");
 $manana = date('Y-m-d\T10:00', strtotime('+1 day'));
 $base = ['fecha_carga' => $manana, 'cliente_id' => $cli, 'lugar_carga' => 'celaya', 'destino' => 'walmart', 'orden' => '', 'temperatura' => '34', 'llegada_estimada' => '', 'maniobras' => ''];
 $libre = fn($t, $l) => (int)(equipo_disponible($t, $l)[0]['id'] ?? 0);

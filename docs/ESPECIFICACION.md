@@ -82,6 +82,13 @@ Especificación desde cero (diciembre 2026). Reemplaza el enfoque de PHPRunner d
 - Las unidades **no aptas no aparecen** para escoger; las que tienen falla baja o media aparecen con aviso.
 - Todo queda en la **bitácora de fallas** (no se edita ni se borra) y en la bitácora del viaje.
 
+### 3.0.5 Usuario sysadmin y arranque (aprobado, diciembre 2026)
+
+- **sysadmin:** usuario de ajustes para quien acompaña el arranque. Entra por la misma dirección; escoge arriba "trabajar como León / Tijuana" y puede hacer todo lo de logística más el menú **Ajustes**: mover operadores de lugar y de posición en la fila (hora de "libre desde"), disponible / no disponible, lugar de tractos y cajas, taller sin motivo, "en USA", capturar viajes que ya van en camino escogiendo operador, tracto y caja, y cambiar operador / tracto / caja de un viaje sin trámites.
+- **Sin motivo:** en las bitácoras queda "sysadmin". Las bitácoras siguen sin poder borrarse; para deshacer se vuelve a cambiar.
+- **Cliente ARRANQUE:** para los viajes en camino del día del arranque. Logística no lo ve en sus listas.
+- **Plan de arranque:** ver `docs/ARRANQUE.md` (práctica, carga del Excel la noche antes, días con Excel y sistema a la vez).
+
 ### 3.0.1 Viajes que salen de Tijuana (etapa 1)
 
 - **Tijuana importa de USA:** a Tijuana **sólo llega la caja cargada** desde USA.
@@ -217,4 +224,5 @@ Una pantalla para los 2 de tráfico:
 11. ~~¿Llegada estimada?~~ **Resuelto:** la pone logística + 2 horas de tolerancia. Logística ya las incluye; el sistema no suma nada.
 12. ~~¿Esperando descarga?~~ **Resuelto:** no; sólo se libera al final.
 13. ~~¿GPS?~~ **Resuelto:** no en etapa 1; otra fase.
+29. ~~¿Cómo se arranca?~~ **Resuelto (diciembre 2026):** carga del Excel la noche antes y usuario sysadmin para ajustes (ver 3.0.5 y `ARRANQUE.md`).
 28. ~~¿Arreglos chicos en Tijuana?~~ **Resuelto (diciembre 2026):** sí, con reportes de falla por nivel (ver 3.0.4).

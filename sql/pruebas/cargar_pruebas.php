@@ -1,5 +1,5 @@
 <?php
-// Carga datos ficticios y crea los usuarios de prueba (Orlando - León, Araceli - Tijuana).
+// Carga datos ficticios y crea los usuarios de prueba (Orlando - León, Araceli - Tijuana, sysadmin).
 // Las contraseñas se generan al azar y se guardan FUERA del proyecto, en el archivo que se indica.
 // Uso: php -c config\php-dev.ini sql\pruebas\cargar_pruebas.php D:\mariadb-sri\usuarios_prueba.txt
 declare(strict_types=1);
@@ -29,11 +29,12 @@ foreach (preg_split('/;\s*(\r?\n|$)/', $sql) as $s) {
 echo "Datos de prueba cargados.\n";
 
 $usuarios = [
-    ['orlando', 'Orlando', 1],
-    ['araceli', 'Araceli', 2],
+    ['orlando', 'Orlando', 1, 'logistica'],
+    ['araceli', 'Araceli', 2, 'logistica'],
+    ['sysadmin', 'sysadmin', 1, 'sysadmin'],
 ];
 $lineas = [];
-foreach ($usuarios as [$usuario, $nombre, $patio]) {
+foreach ($usuarios as [$usuario, $nombre, $patio, $rol]) {
     $existe = $pdo->prepare('SELECT id FROM usuarios WHERE usuario = ?');
     $existe->execute([$usuario]);
     if ($existe->fetch()) {
@@ -41,8 +42,8 @@ foreach ($usuarios as [$usuario, $nombre, $patio]) {
         continue;
     }
     $clave = substr(strtr(base64_encode(random_bytes(12)), '+/', 'xy'), 0, 14);
-    $pdo->prepare('INSERT INTO usuarios (usuario, nombre, contrasena, patio_id) VALUES (?, ?, ?, ?)')
-        ->execute([$usuario, $nombre, password_hash($clave, PASSWORD_BCRYPT), $patio]);
+    $pdo->prepare('INSERT INTO usuarios (usuario, nombre, contrasena, patio_id, rol) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$usuario, $nombre, password_hash($clave, PASSWORD_BCRYPT), $patio, $rol]);
     $lineas[] = "$usuario=$clave";
     echo "  usuario $usuario creado\n";
 }

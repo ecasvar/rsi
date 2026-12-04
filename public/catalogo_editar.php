@@ -23,6 +23,10 @@ if ($id !== null) {
         http_response_code(404);
         exit('Registro no encontrado.');
     }
+    if (!empty($registro['oculto']) && !es_sysadmin($u)) {
+        http_response_code(404);
+        exit('Registro no encontrado.');
+    }
     if ($def['por_patio'] && (int)$registro['patio_id'] !== (int)$u['patio_id']) {
         http_response_code(403);
         exit('Este registro es de otro patio; sólo ese patio lo puede editar.');

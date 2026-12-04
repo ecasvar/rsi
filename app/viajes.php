@@ -177,7 +177,7 @@ function viaje_validar(array $in, array $usuario, ?array $viaje): array
     $salida = $viaje ? (int)$viaje['lugar_salida_id'] : ($val['lugar_salida_id'] ?? 0);
 
     $val['cliente_id'] = (int)($in['cliente_id'] ?? 0);
-    $st = db()->prepare('SELECT id FROM clientes WHERE id = ? AND activo = 1');
+    $st = db()->prepare('SELECT id FROM clientes WHERE id = ? AND activo = 1 AND oculto = 0');
     $st->execute([$val['cliente_id']]);
     if (!$st->fetch()) {
         $errores['cliente_id'] = 'Escoge el cliente.';

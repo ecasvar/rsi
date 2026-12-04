@@ -18,6 +18,9 @@ $params = [];
 if (!$verInactivos) {
     $where[] = 't.activo = 1';
 }
+if ($def['tabla'] === 'clientes' && !es_sysadmin($u)) {
+    $where[] = 't.oculto = 0';   // ARRANQUE y otros clientes internos
+}
 if ($def['por_patio'] && !$verTodos) {
     $where[] = 'l.patio_id = ?';
     $params[] = $u['patio_id'];

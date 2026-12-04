@@ -61,3 +61,11 @@ Lo puede liberar el patio que lo capturó o el que lo recibe. Indica si el opera
 - Al escoger tracto o caja, las que tienen falla salen con ⚠; las no aptas no salen.
 
 Las bitácoras (fila, viajes, asignaciones, taller y fallas) **no se pueden editar ni borrar**.
+
+## Usuario sysadmin (ajustes)
+Sólo para quien acompaña el arranque. Arriba escoge **trabajar como León / Tijuana** y tiene el menú **Ajustes**:
+- **Fila de operadores:** cambiar lugar, hora de "libre desde" (una hora más temprana lo sube en la fila) y disponible / no disponible.
+- **Tractos / Cajas:** lugar, taller sin motivo y "en USA".
+- **Viaje en camino:** capturar un viaje que ya va en camino escogiendo operador, tracto y caja (cliente ARRANQUE si no se sabe).
+- En el detalle de un viaje, **Ajuste sysadmin**: cambiar operador, tracto o caja sin trámites.
+No pide motivo; en la bitácora queda "sysadmin". Más detalle en `ARRANQUE.md`.

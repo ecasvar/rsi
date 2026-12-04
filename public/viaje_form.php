@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$clientes = db()->query('SELECT id, nombre FROM clientes WHERE activo = 1 ORDER BY nombre')->fetchAll(PDO::FETCH_KEY_PAIR);
+$clientes = db()->query('SELECT id, nombre FROM clientes WHERE activo = 1 AND oculto = 0 ORDER BY nombre')->fetchAll(PDO::FETCH_KEY_PAIR);
 $todosLugares = db()->query('SELECT l.id, l.nombre, l.patio_id, p.nombre AS patio FROM lugares l JOIN patios p ON p.id = l.patio_id ORDER BY l.orden')->fetchAll();
 $tractos = equipo_disponible('tracto', $salida, $viaje['id'] ?? null);
 $cajas = equipo_disponible('caja', $salida, $viaje['id'] ?? null);

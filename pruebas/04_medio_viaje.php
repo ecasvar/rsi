@@ -16,7 +16,7 @@ $casa = [1=>1,2=>1,3=>1,4=>1,5=>1,6=>2,7=>2,8=>2,9=>3,10=>3,11=>3,12=>3];
 foreach ($pdo->query("SELECT id, lugar_id FROM operadores o WHERE activo=1 AND NOT EXISTS (SELECT 1 FROM viajes v WHERE v.operador_activo=o.id)") as $r) if (isset($casa[$r['id']]) && $casa[$r['id']] !== (int)$r['lugar_id']) en_transaccion(fn() => fila_formar_al_final((int)$r['id'], $casa[$r['id']], 'Reinicio de prueba', (int)$orl['id']));
 $ara = $pdo->query("SELECT * FROM usuarios WHERE usuario='araceli'")->fetch();
 $q = fn($sql) => $pdo->query($sql)->fetchColumn();
-$cli = (int)$q("SELECT id FROM clientes LIMIT 1");
+$cli = (int)$q("SELECT id FROM clientes WHERE oculto = 0 LIMIT 1");
 $manana = date('Y-m-d\T10:00', strtotime('+1 day'));
 $libre = fn($t, $l) => (int)equipo_disponible($t, $l)[0]['id'];
 function nuevo($u, $salida, $reporte, $caja, $tracto, $usa = false) {

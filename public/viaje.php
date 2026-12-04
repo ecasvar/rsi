@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../app/inicio.php';
 require __DIR__ . '/../app/vista.php';
-require_once __DIR__ . '/../app/fallas.php';
+require_once __DIR__ . '/../app/ajustes.php';
 
 $u = requerir_login();
 $id = (int)($_GET['id'] ?? 0);
@@ -50,6 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     aviso("Falla " . NIVELES_FALLA[$nivelF][0] . " reportada en $numF: " . NIVELES_FALLA[$nivelF][1] . '. El viaje sigue igual.');
                 }
                 break;
+            case 'ajuste_viaje':
+                if (!es_sysadmin($u)) {
+                    throw new RuntimeException('Acción no válida.');
+                }
+                ajuste_viaje_equipo($id, (string)($_POST['tipo'] ?? ''), (int)($_POST['nuevo_id'] ?? 0), $u);
+                aviso('Viaje ajustado.');
+                break;
             case 'llegada':
                 viaje_llegada($id, (string)($_POST['llegada_estimada'] ?? ''), $u);
                 aviso('Llegada estimada guardada.');
@@ -70,6 +77,11 @@ if (!$v) {
 }
 $esMio = (int)$v['patio_id'] === (int)$u['patio_id'];
 $loRecibo = (int)$v['patio_reporte_id'] === (int)$u['patio_id'];
+if (!$esMio && !$loRecibo && es_sysadmin($u)) {
+    // El sysadmin pasa solo al patio del viaje.
+    $_SESSION['patio_trabajo'] = (int)$v['patio_id'];
+    redirigir('/viaje.php?id=' . $id);
+}
 if (!$esMio && !$loRecibo) {
     http_response_code(404);
     exit('Viaje no encontrado.');
@@ -223,6 +235,28 @@ encabezado('Viaje ' . viaje_folio($v), $u, 'viajes');
           <span class="input-group-text">Llegada est.</span>
           <input type="datetime-local" class="form-control" name="llegada_estimada" value="<?= e($dt($v['llegada_estimada'])) ?>">
           <button class="btn btn-outline-primary">Guardar</button></form>
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if (es_sysadmin($u) && $activo): ?>
+    <div class="card mb-3 border-dark">
+      <div class="card-header"><i class="bi bi-shield-lock"></i> Ajuste sysadmin <small class="text-muted fw-normal">— cambia sin trámites; el operador que sale regresa a su lugar en la fila</small></div>
+      <div class="card-body d-grid gap-2">
+        <?php
+        $opcionesAjuste = [
+            'operador' => array_map(fn($o) => [$o['id'], $o['nombre'] . ' — ' . $o['lugar']], operadores_libres_todos()),
+            'tracto'   => array_map(fn($t) => [$t['id'], $t['numero'] . ' — ' . $t['lugar']], equipo_disponible('tracto', null)),
+            'caja'     => array_map(fn($c) => [$c['id'], $c['numero'] . ' — ' . $c['lugar'] . (!empty($c['en_usa']) ? ' (en USA)' : '')],
+                              array_merge(equipo_disponible('caja', null), array_filter(equipo_disponible('caja', LUGAR_TIJUANA), fn($c) => !empty($c['en_usa'])))),
+        ];
+        foreach ($opcionesAjuste as $tipoA => $ops): ?>
+        <form method="post" class="input-group input-group-sm"><?= csrf_campo() ?><input type="hidden" name="accion" value="ajuste_viaje"><input type="hidden" name="tipo" value="<?= e($tipoA) ?>">
+          <span class="input-group-text text-wrap text-start" style="max-width:55%"><?= e(ucfirst($tipoA)) ?>: <?= e($v[$tipoA] ?? "—") ?></span>
+          <select class="form-select" name="nuevo_id" required><option value="">Cambiar por…</option>
+            <?php foreach ($ops as [$oid, $otxt]): ?><option value="<?= e($oid) ?>"><?= e($otxt) ?></option><?php endforeach; ?></select>
+          <button class="btn btn-dark">Cambiar</button></form>
+        <?php endforeach; ?>
       </div>
     </div>
     <?php endif; ?>

@@ -14,6 +14,9 @@ function encabezado(string $titulo, ?array $usuario = null, string $activo = '')
         'cajas'      => ['/catalogo.php?c=cajas', 'Cajas'],
         'clientes'   => ['/catalogo.php?c=clientes', 'Clientes'],
     ];
+    if (es_sysadmin($usuario)) {
+        $menu['ajustes'] = ['/ajustes.php', 'Ajustes'];
+    }
     ?>
 <!doctype html>
 <html lang="es">
@@ -37,9 +40,22 @@ function encabezado(string $titulo, ?array $usuario = null, string $activo = '')
         <li class="nav-item"><a class="nav-link<?= $clave === $activo ? ' active' : '' ?>" href="<?= e($url) ?>"><?= e($texto) ?></a></li>
         <?php endforeach; ?>
       </ul>
+      <?php if (es_sysadmin($usuario)): ?>
+      <form method="post" action="/ajustes.php" class="d-flex align-items-center me-3">
+        <?= csrf_campo() ?><input type="hidden" name="accion" value="patio">
+        <input type="hidden" name="volver" value="<?= e($_SERVER['REQUEST_URI'] ?? '/') ?>">
+        <span class="navbar-text text-warning me-2"><i class="bi bi-shield-lock"></i> sysadmin · trabajar como</span>
+        <select name="patio_id" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+          <?php foreach ([1 => 'León', 2 => 'Tijuana'] as $pid => $pnom): ?>
+          <option value="<?= e($pid) ?>" <?= (int)$usuario['patio_id'] === $pid ? 'selected' : '' ?>><?= e($pnom) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </form>
+      <?php else: ?>
       <span class="navbar-text text-white-50 me-3">
         Patio <b class="text-white"><?= e($usuario['patio']) ?></b> · <?= e($usuario['nombre']) ?>
       </span>
+      <?php endif; ?>
       <form method="post" action="/salir.php" class="d-inline">
         <?= csrf_campo() ?>
         <button class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right"></i> Salir</button>

@@ -129,18 +129,32 @@ function usuario_actual(): ?array
     $u = null;
     if (!empty($_SESSION['usuario_id'])) {
         $st = db()->prepare(
-            'SELECT u.id, u.usuario, u.nombre, u.patio_id, p.nombre AS patio
+            'SELECT u.id, u.usuario, u.nombre, u.patio_id, u.rol, p.nombre AS patio
                FROM usuarios u JOIN patios p ON p.id = u.patio_id
               WHERE u.id = ? AND u.activo = 1'
         );
         $st->execute([$_SESSION['usuario_id']]);
         $u = $st->fetch() ?: null;
+        // El sysadmin trabaja "como" el patio que escoja arriba (León o Tijuana).
+        if ($u !== null && $u['rol'] === 'sysadmin' && !empty($_SESSION['patio_trabajo'])) {
+            $st = db()->prepare('SELECT id, nombre FROM patios WHERE id = ?');
+            $st->execute([(int)$_SESSION['patio_trabajo']]);
+            if ($p = $st->fetch()) {
+                $u['patio_id'] = (int)$p['id'];
+                $u['patio'] = $p['nombre'];
+            }
+        }
         if ($u === null) {
             $_SESSION = [];
             session_regenerate_id(true);
         }
     }
     return $u;
+}
+
+function es_sysadmin(?array $u): bool
+{
+    return $u !== null && ($u['rol'] ?? '') === 'sysadmin';
 }
 
 /** Exige sesión iniciada; si no, manda a la pantalla de entrada. */
