@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../app/inicio.php';
 require __DIR__ . '/../app/vista.php';
-require_once __DIR__ . '/../app/medio_viaje.php';
+require_once __DIR__ . '/../app/fallas.php';
 
 $u = requerir_login();
 $id = (int)($_GET['id'] ?? 0);
@@ -83,7 +83,7 @@ encabezado('Cambio a medio viaje', $u, 'viajes');
           <select class="form-select" name="nuevo_id" required>
             <option value="">— Escoge —</option>
             <?php foreach (equipo_disponible($tipo, null) as $eq): ?>
-            <option value="<?= e($eq['id']) ?>" <?= (int)($_POST['nuevo_id'] ?? 0) === (int)$eq['id'] ? 'selected' : '' ?>><?= e($eq['numero']) ?> — <?= e($eq['lugar']) ?><?= !empty($eq['en_usa']) ? ' (en USA)' : '' ?></option>
+            <option value="<?= e($eq['id']) ?>" <?= (int)($_POST['nuevo_id'] ?? 0) === (int)$eq['id'] ? 'selected' : '' ?>><?= e($eq['numero']) ?> — <?= e($eq['lugar']) ?><?= !empty($eq['en_usa']) ? ' (en USA)' : '' ?><?= e(equipo_aviso_falla($eq)) ?></option>
             <?php endforeach; ?>
           </select>
           <div class="form-text">Disponibles de cualquier lugar (unidad de apoyo).</div></div>

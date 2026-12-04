@@ -81,6 +81,16 @@ function taller_meter(string $tipo, int $equipoId, string $motivo, ?int $viajeId
     }
     // El taller está en León: ahí queda el equipo.
     db()->prepare("UPDATE $tabla SET lugar_id = ? " . ($tipo === 'caja' ? ', en_usa = 0 ' : '') . 'WHERE id = ?')->execute([LUGAR_TALLER, $equipoId]);
+
+    // Sus fallas abiertas (si tiene) quedan cerradas: ahora las revisa el taller.
+    $st = db()->prepare("SELECT id FROM fallas WHERE tipo = ? AND equipo_id = ? AND estado IN ('abierta','no_apta')");
+    $st->execute([$tipo, $equipoId]);
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $fallaId) {
+        db()->prepare("UPDATE fallas SET estado = 'taller', cerrada_en = NOW(), cerrada_por = ?, nota_cierre = ? WHERE id = ?")
+            ->execute([(int)$usuario['id'], 'Entró a taller (León)', $fallaId]);
+        db()->prepare("INSERT INTO bitacora_fallas (falla_id, evento, detalle, usuario_id) VALUES (?, 'taller', ?, ?)")
+            ->execute([$fallaId, mb_substr('Entró a taller (León): ' . $motivo, 0, 500), (int)$usuario['id']]);
+    }
 }
 
 function taller_sacar(int $tallerId, string $nota, array $usuario): void
@@ -152,11 +162,34 @@ function viaje_liberar(int $id, string $motivoPidio, string $fechaRegreso, array
         $st = db()->prepare('SELECT nombre FROM lugares WHERE id = ?');
         $st->execute([$lugar]);
         $nomLugar = $st->fetchColumn();
+
+        // Falla alta (no apta): si termina en León entra directo al taller; si no, queda no apta ahí para que la revisen.
+        $avisoFallas = '';
+        foreach (['tracto' => (int)$v['tracto_id'], 'caja' => (int)$v['caja_id']] as $tipo => $eqId) {
+            if (!$eqId) {
+                continue;
+            }
+            $st = db()->prepare("SELECT nivel, descripcion FROM fallas WHERE tipo = ? AND equipo_id = ? AND estado = 'no_apta' ORDER BY reportada_en LIMIT 1");
+            $st->execute([$tipo, $eqId]);
+            $noApta = $st->fetch();
+            if (!$noApta) {
+                continue;
+            }
+            $num = numero_equipo($tipo, $eqId);
+            $quedaEnUsa = $tipo === 'caja' && $v['sigue_usa'];
+            if ($lugar === LUGAR_TALLER && !$quedaEnUsa) {
+                taller_meter($tipo, $eqId, "Falla alta del viaje $folio: " . $noApta['descripcion'], $id, $usuario);
+                $avisoFallas .= "; $tipo $num NO APTO: entra a TALLER";
+            } else {
+                $avisoFallas .= "; $tipo $num NO APTO: queda en " . ($quedaEnUsa ? 'USA' : $nomLugar) . ' para revisión';
+            }
+        }
+
         bitacora_viaje($id, 'liberado', "Liberado. Operador al final de la fila en $nomLugar"
             . ($motivoPidio ? ' (no disponible: ' . MOTIVOS_NO_DISP[$motivoPidio] . ')' : '')
             . "; tracto " . numero_equipo('tracto', (int)$v['tracto_id']) . " disponible en $nomLugar"
             . (!$v['caja_id'] ? '' : '; caja ' . numero_equipo('caja', (int)$v['caja_id'])
-               . ($v['sigue_usa'] ? ' sigue a USA (queda en Tijuana "En USA")' : " disponible en $nomLugar")), $uid);
+               . ($v['sigue_usa'] ? ' sigue a USA (queda en Tijuana "En USA")' : " disponible en $nomLugar")) . $avisoFallas, $uid);
     });
 }
 

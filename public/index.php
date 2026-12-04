@@ -67,6 +67,19 @@ encabezado('Tablero', $u, 'inicio');
   </div>
 
   <div class="col-xl-4">
+    <?php if ($t['fallas']): ?>
+    <div class="card mb-3 border-warning">
+      <div class="card-header bg-warning-subtle d-flex justify-content-between"><span><i class="bi bi-wrench-adjustable"></i> <b><?= count($t['fallas']) ?></b> falla(s) por revisar en tu patio</span><a href="/taller.php#fallas">Ver</a></div>
+      <ul class="list-group list-group-flush small">
+        <?php foreach ($t['fallas'] as $f): ?>
+        <li class="list-group-item"><span class="badge <?= e(NIVELES_FALLA[$f['nivel']][2]) ?>"><?= e(NIVELES_FALLA[$f['nivel']][0]) ?></span>
+          <b><?= e(falla_texto_corto($f['tipo'], (string)$f['numero'])) ?></b>: <?= e($f['descripcion']) ?>
+          <?php if ($f['estado'] === 'no_apta'): ?><span class="badge text-bg-danger">NO APTO</span><?php endif; ?>
+          <span class="text-muted">— <?= $f['viaje_activo_id'] ? 'va en viaje' : 'en ' . e($f['lugar_equipo']) ?></span></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <?php endif; ?>
     <div class="card mb-3">
       <div class="card-header"><i class="bi bi-people"></i> Siguiente en turno</div>
       <ul class="list-group list-group-flush">

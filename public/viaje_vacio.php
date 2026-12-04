@@ -58,11 +58,11 @@ encabezado('Regreso en vacío', $u, 'viajes');
         </select><?= $err('lugar_reporte_id') ?></div>
       <div class="col-md-6"><label class="form-label">Tracto *</label>
         <select class="form-select" name="tracto_id"><option value="">— Escoge —</option>
-          <?php foreach (equipo_disponible('tracto', $salida) as $t): ?><option value="<?= e($t['id']) ?>" <?= (int)($_POST['tracto_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= e($t['numero']) ?></option><?php endforeach; ?>
+          <?php foreach (equipo_disponible('tracto', $salida) as $t): ?><option value="<?= e($t['id']) ?>" <?= (int)($_POST['tracto_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= e($t['numero'] . equipo_aviso_falla($t)) ?></option><?php endforeach; ?>
         </select><?= $err('tracto_id') ?></div>
       <div class="col-md-6"><label class="form-label">Caja (opcional)</label>
         <select class="form-select" name="caja_id"><option value="">Sin caja (sólo tracto)</option>
-          <?php foreach (equipo_disponible('caja', $salida) as $k): ?><option value="<?= e($k['id']) ?>" <?= (int)($_POST['caja_id'] ?? 0) === (int)$k['id'] ? 'selected' : '' ?>><?= e($k['numero']) ?><?= !empty($k['en_usa']) ? ' (en USA)' : '' ?></option><?php endforeach; ?>
+          <?php foreach (equipo_disponible('caja', $salida) as $k): ?><option value="<?= e($k['id']) ?>" <?= (int)($_POST['caja_id'] ?? 0) === (int)$k['id'] ? 'selected' : '' ?>><?= e($k['numero']) ?><?= !empty($k['en_usa']) ? ' (en USA)' : '' ?><?= e(equipo_aviso_falla($k)) ?></option><?php endforeach; ?>
         </select><?= $err('caja_id') ?></div>
       <div class="col-md-6"><label class="form-label">Llegada estimada (opcional)</label>
         <input type="datetime-local" class="form-control" name="llegada_estimada" value="<?= $p('llegada_estimada') ?>"><?= $err('llegada_estimada') ?></div>

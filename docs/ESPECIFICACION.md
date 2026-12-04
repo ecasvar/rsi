@@ -49,7 +49,7 @@ Especificación desde cero (diciembre 2026). Reemplaza el enfoque de PHPRunner d
    - **Si sólo se cambia el tracto**, el operador sigue con el viaje.
    - **Tracto descompuesto:** entra a **taller** y no está disponible.
    - **Caja:** se puede cambiar si va **vacía**, o si va **cargada con trasbordo** (la carga se pasa a la otra caja, p. ej. por falla mecánica). Logística indica cuál de los dos casos es y queda en la bitácora.
-5. Taller: sólo si la unidad viajó mal. **Logística decide y solicita el servicio o taller** de tractos y cajas. **El único taller está en León**; todo se repara ahí. Si hay un detalle en carretera, se manda una **unidad de apoyo** a revisarlo.
+5. Taller: sólo si la unidad viajó mal. **Logística decide y solicita el servicio o taller** de tractos y cajas. **El taller grande está en León** (reparaciones mayores y golpes). Los arreglos chicos (llanta, foco, espejo) se pueden hacer en el patio donde termina el viaje (ver 3.0.4 Reportes de falla). Si hay un detalle en carretera, se manda una **unidad de apoyo** a revisarlo.
 6. **Tractos y cajas se escogen libremente** (sin turno), entre los disponibles y que no estén en taller.
 7. **Llegada estimada al cliente:** la captura logística, ya con sus **2 horas de tolerancia** incluidas (el sistema no suma nada).
    - **No hay tiempo fijo para que se desocupen** operador, tracto y caja: al cliente le pueden decir "espera 1 hora" o "espera 2 días", y pasa muy seguido.
@@ -71,6 +71,16 @@ Especificación desde cero (diciembre 2026). Reemplaza el enfoque de PHPRunner d
 - **Reemplazo de operador:** puede ser de **cualquier lugar**, incluso del otro patio.
 - **Operador que sale:** logística escoge en qué lugar queda (default: lugar de salida del viaje); queda formado al final y **no disponible** hasta "Ya se reportó".
 - **Trasbordo de caja cargada:** **sí se permite** (confirmado por el usuario); queda marcado como TRASBORDO en la bitácora con dónde, cuándo y por qué.
+
+### 3.0.4 Reportes de falla (aprobado, diciembre 2026)
+
+- **Reportar falla** (botón en el detalle del viaje, debajo de Acciones; o en Taller / USA para una unidad parada): logística escoge **tracto o caja**, escribe **qué tiene** y el **nivel**. **Sólo avisa:** el viaje sigue igual, con el mismo tracto y caja. Si hay que cambiar la unidad en el camino, se usa el cambio a medio viaje.
+- **Baja** (ej. seguro de la puerta): se sigue usando; la revisa **León** cuando pase por ahí.
+- **Media** (ej. luz trasera, espejo): se sigue usando; la revisa el **patio donde termina el viaje** (o donde está la unidad, si no va en viaje).
+- **Alta** (ej. llanta tronada, sin luz delantera, golpe): queda **NO APTA de inmediato**; termina su viaje y ya no se puede escoger. Al liberar: si el viaje termina en **León**, entra **directo al taller**; si termina en otro lugar, queda **no apta ahí** para que la revisen.
+- **Revisión:** el patio ve en su tablero las fallas que le tocan. Cualquiera de los dos patios puede marcar **Arreglada** (nota obligatoria de qué se hizo), **No apta** o **Mandar a taller León**. Al entrar a taller se cierran todas las fallas abiertas de esa unidad.
+- Las unidades **no aptas no aparecen** para escoger; las que tienen falla baja o media aparecen con aviso.
+- Todo queda en la **bitácora de fallas** (no se edita ni se borra) y en la bitácora del viaje.
 
 ### 3.0.1 Viajes que salen de Tijuana (etapa 1)
 
@@ -207,3 +217,4 @@ Una pantalla para los 2 de tráfico:
 11. ~~¿Llegada estimada?~~ **Resuelto:** la pone logística + 2 horas de tolerancia. Logística ya las incluye; el sistema no suma nada.
 12. ~~¿Esperando descarga?~~ **Resuelto:** no; sólo se libera al final.
 13. ~~¿GPS?~~ **Resuelto:** no en etapa 1; otra fase.
+28. ~~¿Arreglos chicos en Tijuana?~~ **Resuelto (diciembre 2026):** sí, con reportes de falla por nivel (ver 3.0.4).

@@ -93,7 +93,7 @@ const PATIO_LEON = 1;
 const PATIO_TIJUANA = 2;
 
 /**
- * Tractos o cajas libres: activos, sin viaje activo y fuera de taller.
+ * Tractos o cajas libres: activos, sin viaje activo, fuera de taller y que no estén NO APTOS por una falla.
  * $lugarId null = de cualquier lugar (para cambios a medio viaje).
  * Las cajas "en USA" sólo se ofrecen para viajes que salen de Tijuana (regresan cargadas).
  */
@@ -101,12 +101,16 @@ function equipo_disponible(string $tipo, ?int $lugarId, ?int $viajeId = null): a
 {
     [$tabla, $col] = $tipo === 'tracto' ? ['tractos', 'tracto_activo'] : ['cajas', 'caja_activa'];
     $extra = $tipo === 'caja' ? ', e.tamano, e.en_usa' : ', 0 AS en_usa';
-    $sql = "SELECT e.id, e.numero, e.lugar_id, l.nombre AS lugar $extra
+    // fallas: aviso de las abiertas (baja/media); las NO APTAS no se ofrecen.
+    $sql = "SELECT e.id, e.numero, e.lugar_id, l.nombre AS lugar $extra,
+                   (SELECT GROUP_CONCAT(CONCAT(f.nivel, ': ', f.descripcion) ORDER BY f.reportada_en SEPARATOR '; ')
+                      FROM fallas f WHERE f.tipo = ? AND f.equipo_id = e.id AND f.estado = 'abierta') AS fallas
               FROM $tabla e JOIN lugares l ON l.id = e.lugar_id
              WHERE e.activo = 1
                AND NOT EXISTS (SELECT 1 FROM viajes v WHERE v.$col = e.id AND v.id <> ?)
-               AND NOT EXISTS (SELECT 1 FROM taller t WHERE t.tipo = ? AND t.equipo_id = e.id AND t.salida IS NULL)";
-    $params = [$viajeId ?? 0, $tipo];
+               AND NOT EXISTS (SELECT 1 FROM taller t WHERE t.tipo = ? AND t.equipo_id = e.id AND t.salida IS NULL)
+               AND NOT EXISTS (SELECT 1 FROM fallas f WHERE f.tipo = ? AND f.equipo_id = e.id AND f.estado = 'no_apta')";
+    $params = [$tipo, $viajeId ?? 0, $tipo, $tipo];
     if ($lugarId !== null) {
         $sql .= ' AND e.lugar_id = ?';
         $params[] = $lugarId;
@@ -117,6 +121,12 @@ function equipo_disponible(string $tipo, ?int $lugarId, ?int $viajeId = null): a
     $st = db()->prepare($sql . ' ORDER BY l.orden, LENGTH(e.numero), e.numero');
     $st->execute($params);
     return $st->fetchAll();
+}
+
+/** Para las listas de tracto/caja: aviso de fallas abiertas (las no aptas ni siquiera aparecen). */
+function equipo_aviso_falla(array $eq): string
+{
+    return !empty($eq['fallas']) ? ' ⚠ falla ' . $eq['fallas'] : '';
 }
 
 // ------------------------------------------------------------------ Validación

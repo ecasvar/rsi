@@ -2,7 +2,7 @@
 // Datos del tablero de Inicio.
 declare(strict_types=1);
 
-require_once __DIR__ . '/medio_viaje.php';
+require_once __DIR__ . '/fallas.php';
 
 /**
  * Todo lo que muestra el tablero para un patio.
@@ -50,6 +50,7 @@ function tablero_datos(int $patioId): array
         'comprometido'    => comprometido(),
         'taller'          => taller_abiertos(),
         'en_usa'          => cajas_en_usa(),
+        'fallas'          => fallas_abiertas($patioId),
     ];
 }
 

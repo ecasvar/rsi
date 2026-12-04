@@ -167,13 +167,13 @@ encabezado($viaje ? 'Corregir ' . viaje_folio($viaje) : 'Nuevo viaje', $u, 'viaj
       <div class="col-md-4"><label class="form-label">Tracto <small class="text-muted">(puede quedar pendiente)</small></label>
         <select class="form-select<?= $inv('tracto_id') ?>" name="tracto_id">
           <option value="">— Pendiente —</option>
-          <?php foreach ($tractos as $t): ?><option value="<?= e($t['id']) ?>" <?= (int)($valores['tracto_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= e($t['numero']) ?></option><?php endforeach; ?>
+          <?php foreach ($tractos as $t): ?><option value="<?= e($t['id']) ?>" <?= (int)($valores['tracto_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= e($t['numero'] . equipo_aviso_falla($t)) ?></option><?php endforeach; ?>
         </select>
         <div class="form-text">Sólo disponibles en <?= e($lugaresPatio[$salida]) ?> y no comprometidos.</div><?= $err('tracto_id') ?></div>
       <div class="col-md-4"><label class="form-label">Caja *</label>
         <select class="form-select<?= $inv('caja_id') ?>" name="caja_id">
           <option value="">— Escoge —</option>
-          <?php foreach ($cajas as $k): ?><option value="<?= e($k['id']) ?>" <?= (int)$valores['caja_id'] === (int)$k['id'] ? 'selected' : '' ?>><?= e($k['numero']) ?><?= $k['tamano'] === '48' ? ' (48 pies)' : '' ?><?= !empty($k['en_usa']) ? ' (regresa de USA)' : '' ?></option><?php endforeach; ?>
+          <?php foreach ($cajas as $k): ?><option value="<?= e($k['id']) ?>" <?= (int)$valores['caja_id'] === (int)$k['id'] ? 'selected' : '' ?>><?= e($k['numero']) ?><?= $k['tamano'] === '48' ? ' (48 pies)' : '' ?><?= !empty($k['en_usa']) ? ' (regresa de USA)' : '' ?><?= e(equipo_aviso_falla($k)) ?></option><?php endforeach; ?>
         </select><?= $err('caja_id') ?></div>
 
       <div class="col-12 d-flex gap-2 justify-content-end">

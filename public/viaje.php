@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../app/inicio.php';
 require __DIR__ . '/../app/vista.php';
-require_once __DIR__ . '/../app/medio_viaje.php';
+require_once __DIR__ . '/../app/fallas.php';
 
 $u = requerir_login();
 $id = (int)($_GET['id'] ?? 0);
@@ -30,6 +30,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             case 'liberar':
                 viaje_liberar($id, (string)($_POST['motivo_pidio'] ?? ''), (string)($_POST['regreso'] ?? ''), $u);
                 aviso('Viaje liberado.');
+                break;
+            case 'falla':
+                $vf = viaje_leer($id);
+                $tipoF = (string)($_POST['tipo'] ?? '');
+                $eqId = $vf && in_array($tipoF, ['tracto', 'caja'], true) ? (int)($vf[$tipoF . '_id'] ?? 0) : 0;
+                if (!$eqId) {
+                    throw new RuntimeException('Escoge si la falla es del tracto o de la caja.');
+                }
+                $nivelF = (string)($_POST['nivel'] ?? '');
+                falla_reportar($tipoF, $eqId, $nivelF, (string)($_POST['descripcion'] ?? ''), $id, $u);
+                $numF = falla_texto_corto($tipoF, (string)$vf[$tipoF]);
+                if ($nivelF === 'alta') {
+                    $termina = (int)$vf['lugar_reporte_id'] === LUGAR_TALLER && !($tipoF === 'caja' && $vf['sigue_usa'])
+                        ? 'al liberarlo entra directo al taller de León'
+                        : 'al liberarlo queda no apto en ' . $vf['lugar_reporte'] . ' para que lo revisen';
+                    aviso("Falla ALTA reportada: $numF queda NO APTO. El viaje sigue igual; $termina.", 'warning');
+                } else {
+                    aviso("Falla " . NIVELES_FALLA[$nivelF][0] . " reportada en $numF: " . NIVELES_FALLA[$nivelF][1] . '. El viaje sigue igual.');
+                }
                 break;
             case 'llegada':
                 viaje_llegada($id, (string)($_POST['llegada_estimada'] ?? ''), $u);
@@ -69,6 +88,21 @@ $bitacora = $st->fetchAll();
 $st = db()->prepare('SELECT a.*, t.nombre AS le_tocaba, s.nombre AS asignado FROM bitacora_asignaciones a LEFT JOIN operadores t ON t.id = a.le_tocaba_id JOIN operadores s ON s.id = a.asignado_id WHERE a.viaje_id = ? ORDER BY a.fecha');
 $st->execute([$id]);
 $asignaciones = $st->fetchAll();
+
+$fallasViaje = [];
+foreach (['tracto', 'caja'] as $tf) {
+    foreach (fallas_de_equipo($tf, $v[$tf . '_id'] ? (int)$v[$tf . '_id'] : null) as $f) {
+        $f['equipo'] = falla_texto_corto($tf, (string)$v[$tf]);
+        $fallasViaje[] = $f;
+    }
+}
+$noApto = [];
+foreach ($fallasViaje as $f) {
+    if ($f['estado'] === 'no_apta') {
+        $noApto[$f['tipo']] = true;
+    }
+}
+$puedeFalla = $activo && ($v['tracto_id'] || $v['caja_id']);
 
 $dt = fn($x) => $x ? date('Y-m-d\TH:i', strtotime((string)$x)) : '';
 $fh = fn($x) => $x ? date('d/m/Y H:i', strtotime((string)$x)) : '—';
@@ -169,7 +203,7 @@ encabezado('Viaje ' . viaje_folio($v), $u, 'viajes');
         <?php if (!$v['tracto_id']): ?>
         <form method="post" class="input-group"><?= csrf_campo() ?><input type="hidden" name="accion" value="asignar_tracto">
           <select class="form-select" name="tracto_id" required><option value="">Tracto…</option>
-            <?php foreach ($tractosLibres as $t): ?><option value="<?= e($t['id']) ?>"><?= e($t['numero']) ?></option><?php endforeach; ?></select>
+            <?php foreach ($tractosLibres as $t): ?><option value="<?= e($t['id']) ?>"><?= e($t['numero'] . equipo_aviso_falla($t)) ?></option><?php endforeach; ?></select>
           <button class="btn btn-primary">Asignar tracto</button></form>
         <?php endif; ?>
         <?php if ($porCargar): ?>
@@ -192,8 +226,55 @@ encabezado('Viaje ' . viaje_folio($v), $u, 'viajes');
       </div>
     </div>
     <?php endif; ?>
+
+    <?php if ($fallasViaje || $puedeFalla): ?>
+    <div class="card mb-3 <?= $fallasViaje ? 'border-warning' : '' ?>">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-wrench-adjustable"></i> Fallas del tracto y la caja</span>
+        <?php if ($puedeFalla): ?><button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#mFalla"><i class="bi bi-exclamation-octagon"></i> Reportar falla</button><?php endif; ?>
+      </div>
+      <?php if (!$fallasViaje): ?>
+        <div class="card-body small text-muted">Sin fallas reportadas. Reportar una falla sólo avisa: el viaje sigue igual.</div>
+      <?php else: ?>
+      <ul class="list-group list-group-flush small">
+        <?php foreach ($fallasViaje as $f): ?>
+        <li class="list-group-item">
+          <span class="badge <?= e(NIVELES_FALLA[$f['nivel']][2]) ?>"><?= e(NIVELES_FALLA[$f['nivel']][0]) ?></span>
+          <b><?= e($f['equipo']) ?></b>: <?= e($f['descripcion']) ?>
+          <?php if ($f['estado'] === 'no_apta'): ?><span class="badge text-bg-danger">NO APTO</span><?php endif; ?>
+          <div class="text-muted"><?= e(NIVELES_FALLA[$f['nivel']][1]) ?> · reportada <?= e($fh($f['reportada_en'])) ?></div>
+        </li>
+        <?php endforeach; ?>
+      </ul>
+      <div class="card-footer small"><a href="/taller.php#fallas">Ver y resolver en Taller / USA</a></div>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
   </div>
 </div>
+
+<?php if ($puedeFalla): ?>
+<div class="modal fade" id="mFalla" tabindex="-1"><div class="modal-dialog"><form method="post" class="modal-content">
+  <?= csrf_campo() ?><input type="hidden" name="accion" value="falla">
+  <div class="modal-header"><h5 class="modal-title">Reportar falla — <?= e(viaje_folio($v)) ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="alert alert-info small py-2">Sólo es un aviso: el viaje <b>sigue igual</b> con el mismo tracto y caja. Si hay que cambiar la unidad en el camino, usa <b>Cambio a medio viaje</b>.</div>
+    <label class="form-label">¿De qué es la falla? *</label>
+    <div class="mb-2">
+      <?php if ($v['tracto_id']): ?><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="tipo" value="tracto" id="fTr" required><label class="form-check-label" for="fTr">Tracto <?= e($v['tracto']) ?></label></div><?php endif; ?>
+      <?php if ($v['caja_id']): ?><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="tipo" value="caja" id="fCj" required><label class="form-check-label" for="fCj">Caja <?= e($v['caja']) ?></label></div><?php endif; ?>
+    </div>
+    <label class="form-label">¿Qué tiene? *</label>
+    <input class="form-control mb-2" name="descripcion" maxlength="300" required placeholder="Ej. no trae luz trasera">
+    <label class="form-label">Nivel *</label>
+    <?php foreach (NIVELES_FALLA as $k => [$nom, $que, $cls]): ?>
+    <div class="form-check mb-1"><input class="form-check-input" type="radio" name="nivel" value="<?= e($k) ?>" id="n_<?= e($k) ?>" required>
+      <label class="form-check-label" for="n_<?= e($k) ?>"><span class="badge <?= e($cls) ?>"><?= e($nom) ?></span> <?= e($que) ?><div class="small text-muted"><?= e(EJEMPLOS_FALLA[$k]) ?></div></label></div>
+    <?php endforeach; ?>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger">Reportar falla</button></div>
+</form></div></div>
+<?php endif; ?>
 
 <?php if (($esMio || $loRecibo) && $activo && !$porCargar): ?>
 <div class="modal fade" id="mLiberar" tabindex="-1"><div class="modal-dialog"><form method="post" class="modal-content">
@@ -205,9 +286,19 @@ encabezado('Viaje ' . viaje_folio($v), $u, 'viajes');
     <?php endif; ?>
     <ul class="small">
       <li><b><?= e($v['operador'] ?? '—') ?></b> se forma <b>al final de la fila</b> en <?= e($v['lugar_reporte']) ?>.</li>
-      <li>Tracto <?= e($v['tracto'] ?? '—') ?> queda disponible en <?= e($v['lugar_reporte']) ?>.</li>
-      <li><?= !$v['caja_id'] ? 'Va sin caja.' : ($v['sigue_usa'] ? 'Caja ' . e($v['caja']) . ' <b>sigue a USA</b>: queda en Tijuana marcada "En USA".' : 'Caja ' . e($v['caja']) . ' queda disponible en ' . e($v['lugar_reporte']) . '.') ?></li>
+      <li>Tracto <?= e($v['tracto'] ?? '—') ?> <?= isset($noApto['tracto']) ? 'queda en ' . e($v['lugar_reporte']) . ' <b>NO APTO</b> (ver abajo)' : 'queda disponible en ' . e($v['lugar_reporte']) ?>.</li>
+      <li><?= !$v['caja_id'] ? 'Va sin caja.' : ($v['sigue_usa'] ? 'Caja ' . e($v['caja']) . ' <b>sigue a USA</b>: queda en Tijuana marcada "En USA".' : 'Caja ' . e($v['caja']) . (isset($noApto['caja']) ? ' queda en ' . e($v['lugar_reporte']) . ' <b>NO APTA</b> (ver abajo)' : ' queda disponible en ' . e($v['lugar_reporte'])) . '.') ?></li>
     </ul>
+    <?php foreach ($fallasViaje as $f): $irTaller = (int)$v['lugar_reporte_id'] === LUGAR_TALLER && !($f['tipo'] === 'caja' && $v['sigue_usa']); ?>
+      <div class="alert <?= $f['estado'] === 'no_apta' ? 'alert-danger' : 'alert-warning' ?> small py-2 mb-2">
+        <b><?= e($f['equipo']) ?></b> trae falla <b><?= e(mb_strtolower(NIVELES_FALLA[$f['nivel']][0])) ?></b>: <?= e($f['descripcion']) ?>.
+        <?php if ($f['estado'] === 'no_apta'): ?>
+          <?= $irTaller ? 'Está <b>NO APTO</b>: al liberar <b>entra directo al taller</b>.' : 'Está <b>NO APTO</b>: queda en ' . e($v['lugar_reporte']) . ' sin poder usarse hasta que lo revisen.' ?>
+        <?php else: ?>
+          Queda disponible, marcado con su falla para que la revisen.
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
     <label class="form-label">¿El operador pidió algo?</label>
     <select class="form-select mb-2" name="motivo_pidio">
       <option value="">No, se forma normal</option>

@@ -51,4 +51,13 @@ Lo puede liberar el patio que lo capturó o el que lo recibe. Indica si el opera
 - **Mandar a taller** un tracto o caja que no va en viaje (si va en viaje, usa el cambio a medio viaje). Mientras está en taller no aparece en ningún lado.
 - **Sacar de taller**: queda disponible en León.
 
-Las bitácoras (fila, viajes, asignaciones y taller) **no se pueden editar ni borrar**.
+## Reportar falla
+- En el detalle del viaje, recuadro **Fallas del tracto y la caja** → **Reportar falla**. Escoge tracto o caja, qué tiene y el nivel. **Sólo avisa**: el viaje sigue igual.
+- **Baja** (seguro de puerta): se sigue usando; se arregla en León.
+- **Media** (luz trasera, espejo): se sigue usando; la revisa el patio donde termina el viaje.
+- **Alta** (llanta tronada, golpe): queda **NO APTA**. Termina su viaje; al liberar, si llega a León entra directo a taller; si llega a otro lugar, queda ahí sin poder usarse hasta que la revisen.
+- Una unidad parada se reporta en **Taller / USA** → **Reportar falla**.
+- En **Taller / USA → Fallas por revisar** (y en el tablero): **Arreglada** (escribe qué se hizo), **No apta** o **Mandar a taller León**.
+- Al escoger tracto o caja, las que tienen falla salen con ⚠; las no aptas no salen.
+
+Las bitácoras (fila, viajes, asignaciones, taller y fallas) **no se pueden editar ni borrar**.
